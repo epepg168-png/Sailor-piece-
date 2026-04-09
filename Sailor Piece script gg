@@ -1,0 +1,102 @@
+-- [[ SAILOR PIECE VIP ULTIMATE - NO ERROR EDITION ]] --
+local success, OrionLib = pcall(function()
+    return loadstring(game:HttpGet('https://githubusercontent.com'))()
+end)
+
+if not success then return end
+
+local Window = OrionLib:MakeWindow({Name = "Sailor Piece VIP | Ultra Fast", HidePremium = false, SaveConfig = true, ConfigFolder = "SailorVIP"})
+
+-- [[ VARIABEL GLOBAL ]] --
+_G.AutoFarmBoss = false
+_G.SelectedBoss = "None"
+_G.Distance = 9
+_G.AutoClick = false
+_G.InfJump = false
+
+-- [[ FUNGSI TELEPORT ]] --
+local function TweenTo(Pos)
+    local Character = game.Players.LocalPlayer.Character
+    local Root = Character and Character:FindFirstChild("HumanoidRootPart")
+    if Root then
+        local TweenService = game:GetService("TweenService")
+        local Distance = (Root.Position - Pos.p).Magnitude
+        local Speed = 180 
+        local Info = TweenInfo.new(Distance/Speed, Enum.EasingStyle.Linear)
+        local Tween = TweenService:Create(Root, Info, {CFrame = Pos})
+        Tween:Play()
+    end
+end
+
+-- [[ LOGIKA UTAMA ]] --
+task.spawn(function()
+    while task.wait(0.2) do
+        pcall(function()
+            if _G.AutoFarmBoss and _G.SelectedBoss ~= "None" then
+                local target = nil
+                for _, v in pairs(workspace:GetDescendants()) do
+                    if v:IsA("Model") and v:FindFirstChild("Humanoid") and v.Name == _G.SelectedBoss and v.Humanoid.Health > 0 then
+                        target = v
+                        break
+                    end
+                end
+
+                if target then
+                    _G.AutoClick = true
+                    TweenTo(target.HumanoidRootPart.CFrame * CFrame.new(0, _G.Distance, 0))
+                else
+                    _G.AutoClick = false
+                end
+            end
+        end)
+    end
+end)
+
+-- Fast Attack
+task.spawn(function()
+    while task.wait() do
+        if _G.AutoClick then
+            game:GetService("VirtualUser"):CaptureController()
+            game:GetService("VirtualUser"):Button1Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+        end
+    end
+end)
+
+-- [[ TAMPILAN MENU ]] --
+local MainTab = Window:MakeTab({Name = "Auto Boss", Icon = "rbxassetid://4483362458"})
+
+MainTab:AddDropdown({
+	Name = "Pilih Boss",
+	Default = "None",
+	Options = {"Monkey Boss", "Buggy", "Arlong", "Don Krieg", "Crocodile", "Enel", "Lucci", "Moria", "Akainu", "Kizaru", "Aokiji", "Moon Slayer", "Winter Warden", "Ice Queen", "Aizen", "Renji"},
+	Callback = function(Value) _G.SelectedBoss = Value end    
+})
+
+MainTab:AddToggle({
+	Name = "Mulai Auto Kill Boss",
+	Default = false,
+	Callback = function(Value) _G.AutoFarmBoss = Value end    
+})
+
+local PlayerTab = Window:MakeTab({Name = "Player VIP", Icon = "rbxassetid://4483345998"})
+
+PlayerTab:AddSlider({
+	Name = "Speed",
+	Min = 16, Max = 300, Default = 16,
+	Callback = function(v) game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = v end    
+})
+
+PlayerTab:AddToggle({
+	Name = "Infinite Jump",
+	Default = false,
+	Callback = function(v) _G.InfJump = v end    
+})
+
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if _G.InfJump then
+        game.Players.LocalPlayer.Character:FindFirstChildOfClass('Humanoid'):ChangeState("Jumping")
+    end
+end)
+
+OrionLib:Init()
+
