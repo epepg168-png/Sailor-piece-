@@ -1,9 +1,4 @@
-local success, OrionLib = pcall(function()
-    return loadstring(game:HttpGet('https://githubusercontent.com'))()
-end)
-
-if not success then return end
-
+local OrionLib = loadstring(game:HttpGet('https://githubusercontent.com'))()
 local Window = OrionLib:MakeWindow({Name = "Sailor Piece VIP | Ultra Fast", HidePremium = false, SaveConfig = true, ConfigFolder = "SailorVIP"})
 
 _G.AutoFarmBoss = false
